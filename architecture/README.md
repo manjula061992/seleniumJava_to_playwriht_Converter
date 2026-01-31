@@ -1,0 +1,1 @@
+Architecture docs are under this folder. See `SOP.md` and `AST_mapping.md` for rules and mapping guidance.

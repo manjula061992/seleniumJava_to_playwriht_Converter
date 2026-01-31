@@ -1,0 +1,9 @@
+node_modules/
+.tmp/
+output/
+.DS_Store
+*.pyc
+__pycache__/
+.vscode/
+.idea/
+*.iml

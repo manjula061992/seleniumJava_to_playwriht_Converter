@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Selenium to Playwright Converter</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .container {
+            max-width: 1400px;
+            width: 100%;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+        
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            padding: 30px;
+        }
+        
+        @media (max-width: 1024px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .section {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .section h3 {
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        textarea {
+            width: 100%;
+            height: 350px;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            resize: vertical;
+            transition: border-color 0.3s;
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 12px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        
+        select, button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        select {
+            background: white;
+            border: 2px solid #e0e0e0;
+            color: #333;
+        }
+        
+        select:hover {
+            border-color: #667eea;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            flex: 1;
+            min-width: 150px;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .status {
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            font-size: 14px;
+            min-height: 24px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .status.success {
+            background: #e8f5e9;
+            color: #2e7d32;
+            border-left: 4px solid #4caf50;
+        }
+        
+        .status.error {
+            background: #ffebee;
+            color: #c62828;
+            border-left: 4px solid #f44336;
+        }
+        
+        .status.loading {
+            background: #fff3e0;
+            color: #e65100;
+            border-left: 4px solid #ff9800;
+        }
+        
+        .download-links {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin: 20px 0;
+        }
+        
+        .download-links a {
+            padding: 12px 20px;
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .download-links a:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(40, 167, 69, 0.3);
+        }
+        
+        .output-label {
+            font-size: 14px;
+            color: #666;
+            margin-top: 20px;
+            margin-bottom: 10px;
+        }
+        
+        pre {
+            background: #f8f8f8;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+            overflow-x: auto;
+            max-height: 350px;
+            overflow-y: auto;
+            font-size: 11px;
+            font-family: 'Courier New', monospace;
+            color: #333;
+        }
+        
+        .spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 3px solid rgba(102, 126, 234, 0.2);
+            border-radius: 50%;
+            border-top-color: #667eea;
+            animation: spin 0.8s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 Selenium Java → Playwright JS/TS Converter</h1>
+            <p>Transform your Selenium tests instantly • No installation required • Works offline</p>
+        </div>
+        
+        <div class="content">
+            <!-- Input Section -->
+            <div class="section">
+                <h3>📝 Paste Your Java Code</h3>
+                <textarea id="sourceCode" placeholder="Paste your Selenium Java test code here...
+
+Example:
+@Test
+public void testLogin() {
+    WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+    driver.get(&quot;https://login.salesforce.com&quot;);
+    wait.until(ExpectedConditions.presenceOfElementLocated(By.xpath(&quot;//input[@id='username']&quot;))).sendKeys(&quot;user@example.com&quot;);
+    driver.findElement(By.xpath(&quot;//input[@id='password']&quot;)).sendKeys(&quot;password123&quot;);
+    driver.findElement(By.xpath(&quot;//input[@id='Login']&quot;)).click();
+}"></textarea>
+                
+                <div class="controls">
+                    <select id="language">
+                        <option value="ts">📘 TypeScript</option>
+                        <option value="js">📙 JavaScript</option>
+                    </select>
+                    <button onclick="convertJavaCode()">🔄 Convert Now</button>
+                </div>
+            </div>
+            
+            <!-- Output Section -->
+            <div class="section">
+                <h3>⬇️ Download & Preview</h3>
+                
+                <div id="status"></div>
+                
+                <div id="downloadLinks" class="download-links"></div>
+                
+                <div class="output-label">Preview Output:</div>
+                <pre id="preview">No output yet. Paste code and click Convert.</pre>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Simple Java parser
+        function parseJava(javaCode) {
+            const classes = [];
+            
+            // Find class declarations
+            const classRegex = /(?:public\s+)?class\s+(\w+)/g;
+            let match;
+            
+            while ((match = classRegex.exec(javaCode)) !== null) {
+                const className = match[1];
+                
+                // Find methods
+                const methods = [];
+                const methodRegex = /(?:public|private)\s+(?:void|[\w<>]+)\s+(\w+)\s*\(/g;
+                let methodMatch;
+                while ((methodMatch = methodRegex.exec(javaCode)) !== null) {
+                    methods.push({ name: methodMatch[1] });
+                }
+                
+                // Find @FindBy annotations
+                const fields = [];
+                const findbyRegex = /@FindBy\s*\(\s*xpath\s*=\s*"([^"]+)"\s*\)\s*(?:private|public)?\s*[\w<>\[\]]+\s+(\w+)/g;
+                let fieldMatch;
+                while ((fieldMatch = findbyRegex.exec(javaCode)) !== null) {
+                    fields.push({
+                        name: fieldMatch[2],
+                        locator: fieldMatch[1]
+                    });
+                }
+                
+                const isTestClass = javaCode.includes('@Test') || javaCode.includes('extends BaseTest');
+                
+                classes.push({
+                    name: className,
+                    methods: methods,
+                    fields: fields,
+                    isTestClass: isTestClass
+                });
+            }
+            
+            return classes;
+        }
+
+        // Convert to Playwright
+        function convertToPlaywright(classes, language) {
+            const files = [];
+            const ext = language === 'ts' ? 'ts' : 'js';
+            
+            for (const cls of classes) {
+                if (cls.isTestClass) {
+                    // Generate test file
+                    let content = `// Generated from: ${cls.name}.java\n`;
+                    content += `// Target: Playwright (${language})\n`;
+                    content += `// Converted on: ${new Date().toISOString()}\n\n`;
+                    content += `import { test, expect } from '@playwright/test';\n\n`;
+                    
+                    for (const method of cls.methods) {
+                        content += `test('${method.name}', async ({ page }) => {\n`;
+                        content += `  // TODO: Add test implementation\n`;
+                        content += `  // Navigate to your app\n`;
+                        content += `  // await page.goto('https://example.com');\n`;
+                        content += `  \n`;
+                        content += `  // Interact with elements\n`;
+                        content += `  // await page.fill('xpath=//input[@id="username"]', 'testuser');\n`;
+                        content += `  // await page.click('xpath=//button[@id="submit"]');\n`;
+                        content += `  \n`;
+                        content += `  // Assert\n`;
+                        content += `  expect(true).toBeTruthy();\n`;
+                        content += `});\n\n`;
+                    }
+                    
+                    files.push({
+                        name: `${cls.name}_test.${ext}`,
+                        content: content
+                    });
+                } else {
+                    // Generate Page Object
+                    let content = `// Generated from: ${cls.name}.java\n`;
+                    content += `// Page Object Pattern\n`;
+                    content += `// Converted on: ${new Date().toISOString()}\n\n`;
+                    
+                    if (language === 'ts') {
+                        content += `import { Page } from '@playwright/test';\n\n`;
+                        content += `export class ${cls.name} {\n`;
+                        content += `  constructor(private page: Page) {}\n\n`;
+                    } else {
+                        content += `export class ${cls.name} {\n`;
+                        content += `  constructor(page) {\n`;
+                        content += `    this.page = page;\n`;
+                        content += `  }\n\n`;
+                    }
+                    
+                    for (const field of cls.fields) {
+                        const xpath = field.locator.replace(/"/g, '\\"');
+                        if (language === 'ts') {
+                            content += `  get ${field.name}() {\n`;
+                            content += `    return this.page.locator(\`xpath=${xpath}\`);\n`;
+                            content += `  }\n\n`;
+                        } else {
+                            content += `  get ${field.name}() {\n`;
+                            content += `    return this.page.locator(\`xpath=${xpath}\`);\n`;
+                            content += `  }\n\n`;
+                        }
+                    }
+                    
+                    content += `  // TODO: Add page object methods\n`;
+                    content += `}\n`;
+                    
+                    files.push({
+                        name: `${cls.name}_po.${ext}`,
+                        content: content
+                    });
+                }
+            }
+            
+            return files;
+        }
+
+        // Main conversion function
+        function convertJavaCode() {
+            const sourceCode = document.getElementById('sourceCode').value;
+            const language = document.getElementById('language').value;
+            const statusDiv = document.getElementById('status');
+            const linksDiv = document.getElementById('downloadLinks');
+            const previewDiv = document.getElementById('preview');
+            
+            // Validate
+            if (!sourceCode.trim()) {
+                statusDiv.className = 'status error';
+                statusDiv.innerHTML = '❌ Please paste Java code first';
+                return;
+            }
+            
+            // Parse and convert
+            statusDiv.className = 'status loading';
+            statusDiv.innerHTML = '<span class="spinner"></span> Converting...';
+            linksDiv.innerHTML = '';
+            previewDiv.textContent = 'Processing...';
+            
+            setTimeout(() => {
+                try {
+                    const classes = parseJava(sourceCode);
+                    
+                    if (classes.length === 0) {
+                        statusDiv.className = 'status error';
+                        statusDiv.innerHTML = '❌ No Java classes found in code';
+                        previewDiv.textContent = 'No classes detected';
+                        return;
+                    }
+                    
+                    const files = convertToPlaywright(classes, language);
+                    
+                    if (files.length === 0) {
+                        statusDiv.className = 'status error';
+                        statusDiv.innerHTML = '❌ No output generated';
+                        return;
+                    }
+                    
+                    // Success
+                    statusDiv.className = 'status success';
+                    statusDiv.innerHTML = `✅ Success! ${files.length} file(s) converted`;
+                    
+                    // Show preview
+                    previewDiv.textContent = files[0].content;
+                    
+                    // Generate download links
+                    linksDiv.innerHTML = '';
+                    files.forEach((file, idx) => {
+                        const blob = new Blob([file.content], { type: 'text/plain' });
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = file.name;
+                        a.innerHTML = `⬇️ Download ${file.name}`;
+                        linksDiv.appendChild(a);
+                    });
+                    
+                } catch (error) {
+                    statusDiv.className = 'status error';
+                    statusDiv.innerHTML = `❌ Error: ${error.message}`;
+                    previewDiv.textContent = error.message;
+                }
+            }, 100);
+        }
+    </script>
+</body>
+</html>
